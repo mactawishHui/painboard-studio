@@ -48,44 +48,100 @@ function computeBoard(project, subjects) {
   };
 }
 
+function orderSubjectsSymmetrically(subjects) {
+  const primaries = subjects.filter((asset) => asset.priority === 'primary');
+  const secondaries = subjects.filter((asset) => asset.priority !== 'primary');
+  if (!primaries.length || secondaries.length < 2) {
+    return subjects;
+  }
+  const left = [];
+  const right = [];
+  secondaries.forEach((asset, idx) => {
+    if (idx % 2 === 0) left.push(asset);
+    else right.push(asset);
+  });
+  return [...left, ...primaries, ...right];
+}
+
 function placeSubjects(board, subjects) {
   if (!subjects.length) {
     return [];
   }
 
-  const spacing = 18;
-  const totalWidth =
-    subjects.reduce((sum, asset) => sum + (asset.size.widthMm ?? 60), 0) +
-    spacing * Math.max(0, subjects.length - 1);
-  const startX = clamp((board.widthMm - totalWidth) / 2, 12, board.widthMm / 3);
-  const centerY = board.heightMm / 2;
+  const ordered = orderSubjectsSymmetrically(subjects);
+  const marginX = 8;
+  const usableW = Math.max(40, board.widthMm - marginX * 2);
 
-  return subjects.map((asset, index) => {
-    const widthMm = asset.size.widthMm ?? 60;
-    const heightMm = asset.size.heightMm ?? 60;
-    const xMm =
-      startX +
-      subjects
-        .slice(0, index)
-        .reduce((sum, item) => sum + (item.size.widthMm ?? 60) + spacing, 0);
-    const yMm = clamp(centerY - heightMm / 2 + (asset.priority === 'primary' ? -10 : 12), 10, board.heightMm - heightMm - 10);
+  // Pack subjects into balanced rows that never overflow board.widthMm
+  const rows = [];
+  let currentRow = [];
+  let currentRowW = 0;
+  const minGap = 4;
+  for (const asset of ordered) {
+    const w = Math.min(asset.size.widthMm ?? 60, usableW);
+    const nextW = currentRow.length ? currentRowW + minGap + w : w;
+    if (currentRow.length && nextW > usableW) {
+      rows.push(currentRow);
+      currentRow = [asset];
+      currentRowW = w;
+    } else {
+      currentRow.push(asset);
+      currentRowW = nextW;
+    }
+  }
+  if (currentRow.length) rows.push(currentRow);
 
-    return {
-      id: `layer-${asset.id}`,
-      kind: 'subject',
-      assetId: asset.id,
-      materialType: asset.itemType,
-      xMm,
-      yMm,
-      widthMm,
-      heightMm,
-      rotationDeg: asset.priority === 'primary' ? 0 : index % 2 === 0 ? -4 : 4,
-      centerXMm: xMm + widthMm / 2,
-      centerYMm: yMm + heightMm / 2,
-      locked: false,
-      visible: true
-    };
+  const rowHeights = rows.map((row) =>
+    Math.max(...row.map((asset) => asset.size.heightMm ?? 60))
+  );
+  const rowGap = rows.length > 1 ? clamp(Math.floor((board.heightMm - rowHeights.reduce((a, b) => a + b, 0) - 24) / (rows.length - 1)), 6, 18) : 0;
+  const totalBlockH = rowHeights.reduce((a, b) => a + b, 0) + rowGap * Math.max(0, rows.length - 1);
+  let cursorY = clamp((board.heightMm - totalBlockH) / 2, 8, Math.max(8, board.heightMm - totalBlockH - 8));
+
+  const layers = [];
+  rows.forEach((row, rIdx) => {
+    const sumW = row.reduce((sum, asset) => sum + (asset.size.widthMm ?? 60), 0);
+    const gap =
+      row.length > 1
+        ? clamp(Math.floor((usableW - sumW) / (row.length - 1)), 2, 16)
+        : 0;
+    const rowTotalW = sumW + gap * Math.max(0, row.length - 1);
+    let cursorX = clamp((board.widthMm - rowTotalW) / 2, marginX, Math.max(marginX, board.widthMm - rowTotalW - marginX));
+    const rowH = rowHeights[rIdx];
+
+    row.forEach((asset, index) => {
+      const widthMm = asset.size.widthMm ?? 60;
+      const heightMm = asset.size.heightMm ?? 60;
+      const xMm = clamp(cursorX, 4, Math.max(4, board.widthMm - widthMm - 4));
+      const verticalOffset = rows.length === 1 ? (asset.priority === 'primary' ? -6 : 6) : 0;
+      const yMm = clamp(
+        cursorY + (rowH - heightMm) / 2 + verticalOffset,
+        6,
+        Math.max(6, board.heightMm - heightMm - 6)
+      );
+      cursorX += widthMm + gap;
+
+      layers.push({
+        id: `layer-${asset.id}`,
+        kind: 'subject',
+        assetId: asset.id,
+        materialType: asset.itemType,
+        xMm: Math.round(xMm * 10) / 10,
+        yMm: Math.round(yMm * 10) / 10,
+        widthMm,
+        heightMm,
+        rotationDeg: asset.priority === 'primary' ? 0 : index % 2 === 0 ? -4 : 4,
+        centerXMm: xMm + widthMm / 2,
+        centerYMm: yMm + heightMm / 2,
+        locked: false,
+        visible: true
+      });
+    });
+
+    cursorY += rowH + rowGap;
   });
+
+  return layers;
 }
 
 function buildDecorations(project, board) {

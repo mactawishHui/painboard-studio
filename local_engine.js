@@ -258,15 +258,32 @@ export function createLocalEngine(storage = globalThis.localStorage) {
       const svg = renderDesignSvg(design);
       const cutSvg = renderPrintCutSvg(design);
       const guideHtml = buildPrintableGuideHtml(record.project, design, bundle, rendered.finalImageDataUrl || '');
+      const checklistLines = [
+        `Painboard Studio 材料与尺寸清单`,
+        `方案名称：${record.project.name}`,
+        `成品尺寸：${bundle.summary.boardSizeLabel}`,
+        `预算估算：${bundle.summary.costLabel}`,
+        `预计耗时：${bundle.summary.durationLabel}`,
+        `难度评级：${bundle.summary.difficultyLabel}`,
+        '',
+        '【素材清单】',
+        ...bundle.inventories.items.map((item, idx) => `${idx + 1}. ${item.name} (${item.category}) — ${item.sizeLabel}`),
+        '',
+        '【推荐工具】',
+        '剪刀、热熔胶枪、镊子、直尺、定位夹、透明鱼线'
+      ];
+      const checklistTxt = checklistLines.join('\n');
 
       return {
         bundle,
         isPro: !!body.isPro,
         svg,
         cutSvg,
+        checklistTxt,
         urls: {
           finalImage: rendered.finalImageDataUrl || makeBlobUrl(svg, 'image/svg+xml;charset=utf-8'),
           explodedView: rendered.explodedViewDataUrl || makeBlobUrl(renderDesignSvg(design, { exploded: true }), 'image/svg+xml;charset=utf-8'),
+          checklistTxt: makeBlobUrl(checklistTxt, 'text/plain;charset=utf-8'),
           cutTemplateSvg: makeBlobUrl(cutSvg, 'image/svg+xml;charset=utf-8'),
           tutorialHtml: makeBlobUrl(guideHtml, 'text/html;charset=utf-8'),
           manifest: makeBlobUrl(JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8')

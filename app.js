@@ -286,28 +286,33 @@ function renderAssetList() {
     return;
   }
 
+  const categoryLabels = { baseboard: '底板', subject: '主体', decoration: '装饰' };
+  const priorityLabels = { primary: '主视觉', secondary: '辅助' };
+
   assetList.className = 'asset-list';
   assetList.innerHTML = '';
   state.assets.forEach((asset) => {
+    const imgSrc = asset.processedImageDataUrl || asset.imageDataUrl || '';
+    const thumbMarkup = imgSrc
+      ? `<img class="asset-thumb" src="${imgSrc}" alt="${asset.name}" />`
+      : `<div class="asset-thumb-board"><span>${categoryLabels[asset.category] || '素材'}</span><span>${sizeLabel(asset)}</span></div>`;
+
     const card = document.createElement('article');
     card.className = 'asset-card';
     card.innerHTML = `
-      <header>
-        <div>
-          <strong>${asset.name}</strong>
-          <div>${asset.category} / ${asset.itemType}</div>
-        </div>
-        <button data-remove="${asset.id}">删除</button>
-      </header>
-      <img src="${asset.processedImageDataUrl || asset.imageDataUrl || ''}" alt="${asset.name}" />
-      <div class="asset-meta">
-        <div>尺寸：${sizeLabel(asset)}</div>
-        <div>主次：${asset.priority || 'secondary'}</div>
-        <div>裁剪：${asset.cutout?.cropShape || asset.cropShape || 'none'}</div>
-        <div>说明：${asset.description || '无'}</div>
-      </div>
-      <div class="button-row">
-        <button data-recut="${asset.id}">重做抠图</button>
+      ${thumbMarkup}
+      <div class="asset-card-body">
+        <header>
+          <div style="min-width:0">
+            <strong>${asset.name}</strong>
+            <div class="asset-card-sub">${categoryLabels[asset.category] || asset.category} · ${sizeLabel(asset)} · ${priorityLabels[asset.priority] || '辅助'}</div>
+          </div>
+          <div class="button-row" style="gap:6px;flex-wrap:nowrap">
+            ${asset.imageDataUrl ? `<button class="mini-btn" type="button" data-recut="${asset.id}">抠图</button>` : ''}
+            <button class="mini-btn" type="button" data-remove="${asset.id}">删除</button>
+          </div>
+        </header>
+        ${asset.description ? `<div class="asset-meta"><span>${asset.description}</span></div>` : ''}
       </div>
     `;
     assetList.append(card);
@@ -673,12 +678,18 @@ function renderExport() {
       <div class="link-list">
         <a href="${state.exportResult.urls.finalImage}" download="painboard-${isPro ? '300dpi-pro' : 'preview'}.png">${isPro ? '⬇ 300DPI 无水印印刷 PNG' : '⬇ 预览图 PNG（含水印）'}</a>
         <a href="${state.exportResult.urls.explodedView}" download="painboard-exploded.png">⬇ 分层结构图 PNG</a>
+        ${state.exportResult.urls.checklistTxt ? `<a href="${state.exportResult.urls.checklistTxt}" download="painboard-checklist.txt">⬇ 材料与尺寸清单 TXT</a>` : ''}
         ${
           isPro
             ? `<a href="${state.exportResult.urls.cutTemplateSvg}" download="painboard-1to1-cut-mm.svg">⬇ 1:1 毫米标尺裁切图 SVG</a>
                <a href="${state.exportResult.urls.tutorialHtml}" target="_blank" rel="noopener">🖨 打开可打印制作说明书 (另存PDF)</a>
                <a href="${state.exportResult.urls.manifest}" download="painboard-bundle.json">⬇ 方案清单 JSON</a>`
-            : `<button id="unlock-from-export" type="button" class="primary">🔓 激活 Pro 解锁 300DPI + 1:1 裁切图</button>`
+            : `<div class="locked-list">
+                 <span>🔒 300DPI 无水印 1:1 印刷 PNG（Pro）</span>
+                 <span>🔒 1:1 毫米标尺裁切定位图 SVG（Pro）</span>
+                 <span>🔒 打印级图文制作说明书 PDF（Pro）</span>
+               </div>
+               <button id="unlock-from-export" type="button" class="primary">🔓 激活 Pro 解锁 300DPI + 1:1 裁切图</button>`
         }
       </div>
     </div>
@@ -988,7 +999,11 @@ async function loadOceanDemo() {
   await syncAndGenerate();
 }
 
+let activeBoardPresetId = 'a5-ribbon';
+
 function applyBoardPreset(preset) {
+  activeBoardPresetId = preset.id;
+  renderBoardPresets();
   const existing = state.assets.find((a) => a.category === 'baseboard');
   if (existing) {
     existing.name = preset.label;
@@ -1022,6 +1037,7 @@ function renderBoardPresets() {
   for (const preset of BOARD_PRESETS) {
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.className = preset.id === activeBoardPresetId ? 'active-preset' : '';
     btn.textContent = preset.label;
     btn.addEventListener('click', () => applyBoardPreset(preset));
     host.append(btn);
@@ -1031,14 +1047,17 @@ function renderBoardPresets() {
 function updateProUi() {
   const badge = document.querySelector('#pro-status-badge');
   const openBtn = document.querySelector('#open-pro-button');
+  const exportBtn = document.querySelector('#export-button');
   const buyLink = document.querySelector('#buy-pro-link');
   if (buyLink) buyLink.href = PAINBOARD_CONFIG.checkoutUrl;
   if (state.pro.pro) {
     if (badge) badge.textContent = `Pro 已激活 · ${state.pro.id}`;
     if (openBtn) openBtn.textContent = '✅ Pro 印刷版已激活';
+    if (exportBtn) exportBtn.textContent = '导出 300DPI / SVG / PDF';
   } else {
     if (badge) badge.textContent = '免费版 · 预览带水印';
     if (openBtn) openBtn.textContent = `🔓 激活 Pro 无水印印刷版（早鸟 ${PAINBOARD_CONFIG.earlyBirdPriceCny}）`;
+    if (exportBtn) exportBtn.textContent = '导出预览与清单';
   }
   renderExport();
 }
