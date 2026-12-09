@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painboard Studio · 二次元谷圈毫米级痛板排版台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Painboard Studio · 纯本地浏览器运行 · 零隐私上传</p>
+          <h1>上传吧唧与谷子，1 分钟排出 1:1 真实毫米痛板方案</h1>
+          <p class="hero-copy">
+            专为谷圈/痛包玩家打造：按真实毫米尺寸自动排版、一键去底抠图、在线拖拽调图层，直接导出 300DPI 印刷级高清图、1:1 裁切定位线与辅料采购清单。
+          </p>
+          <div class="hero-actions">
+            <button id="load-demo-button" class="primary" type="button">✨ 加载海洋系示例痛板</button>
+            <button id="clear-assets-button" type="button">🧹 清空画布重新排</button>
+            <button id="open-pro-button" type="button">🔓 激活 Pro 无水印印刷版（早鸟 ¥19.9）</button>
+          </div>
+        </div>
+        <div class="hero-badges">
+          <span id="pro-status-badge">免费版 · 预览带水印</span>
+          <span>1:1 真实毫米标尺</span>
+          <span>浏览器离线抠图</span>
+          <span>300DPI / SVG 裁切图</span>
+        </div>
+      </header>
+
+      <section id="pro-modal" class="pro-bar hidden">
+        <div class="pro-bar-head">
+          <div>
+            <strong>Painboard Studio Pro 终身买断版（早鸟 ¥19.9 / 原价 ¥29.9）</strong>
+            <p>免费版可无限排版与预览；Pro 一次性解锁：300DPI 1:1 真实毫米无水印印刷 PNG、毫米标尺裁切定位 SVG、打印级图文制作说明书与多方案 JSON 备份。</p>
+          </div>
+          <button id="close-pro-button" type="button">收起</button>
+        </div>
+        <div class="pro-bar-controls">
+          <input id="pro-key-input" type="text" placeholder="粘贴激活码（PBRD-PRO-…）" />
+          <button id="activate-pro-button" class="primary" type="button">离线激活 Pro</button>
+          <a id="buy-pro-link" class="buy-link" href="https://mianbaoduo.com/" target="_blank" rel="noopener">前往面包多获取激活码（支付宝/微信）</a>
+        </div>
+        <div id="pro-key-status" class="pro-status-msg"></div>
+      </section>
+
+      <main class="workspace">
+        <section class="panel stack">
+          <div class="panel-heading">
+            <h2>1. 项目参数 &amp; 常见痛包尺寸一键预设</h2>
+            <p>点一下你的痛包规格，自动锁定底板真实毫米尺寸。</p>
+          </div>
+          <div id="board-preset-row" class="chip-row"></div>
+          <form id="project-form" class="form-grid">
+            <label>
+              <span>项目名称</span>
+              <input name="name" type="text" value="我的痛板方案" />
+            </label>
+            <label>
+              <span>风格预设</span>
+              <select name="stylePreset">
+                <option value="sweet">甜系</option>
+                <option value="gothic">哥特</option>
+                <option value="vintage">复古</option>
+                <option value="dreamy">梦幻</option>
+                <option value="ocean" selected>海洋</option>
+                <option value="academy">学院</option>
+                <option value="festival">节庆</option>
+              </select>
+            </label>
+            <label>
+              <span>预算档位</span>
+              <select name="budgetTier">
+                <option value="30-60">30-60</option>
+                <option value="60-100">60-100</option>
+                <option value="100-150" selected>100-150</option>
+                <option value="150-200">150-200</option>
+                <option value="200-300">200-300</option>
+                <option value="300+">300+</option>
+              </select>
+            </label>
+            <label>
+              <span>难度档位</span>
+              <select name="difficultyTier">
+                <option value="low">低</option>
+                <option value="medium" selected>中</option>
+                <option value="high">高</option>
+              </select>
+            </label>
+            <label>
+              <span>模式</span>
+              <select name="mode">
+                <option value="quick">快速</option>
+                <option value="deep" selected>深入</option>
+              </select>
+            </label>
+            <label class="full-span">
+              <span>自由描述</span>
+              <textarea
+                name="stylePrompt"
+                rows="3"
+                placeholder="例如：蓝白、珍珠感、清透、偏海洋风，希望主体突出，装饰不要过满"
+              ></textarea>
+            </label>
+          </form>
+
+          <div class="panel-heading compact">
+            <h2>2. 添加素材</h2>
+            <p>上传主体、痛板或装饰物。系统会先做一次简单抠图，并允许基础形状裁剪。</p>
+          </div>
+          <form id="asset-form" class="form-grid">
+            <label>
+              <span>类别</span>
+              <select name="category">
+                <option value="subject">主体</option>
+                <option value="baseboard">痛板</option>
+                <option value="decoration">装饰</option>
+              </select>
+            </label>
+            <label>
+              <span>物品类型</span>
+              <select name="itemType">
+                <option value="badge">吧唧</option>
+                <option value="postcard">明信片</option>
+                <option value="pass">通行证</option>
+                <option value="standee">立牌</option>
+                <option value="ita-bag-board">痛板内板</option>
+                <option value="ribbon">丝带</option>
+                <option value="lace">蕾丝</option>
+                <option value="flower">花朵</option>
+              </select>
+            </label>
+            <label>
+              <span>名称</span>
+              <input name="assetName" type="text" placeholder="主吧唧 / 丝带 / 用户底板" />
+            </label>
+            <label>
+              <span>主次关系</span>
+              <select name="priority">
+                <option value="primary">主视觉</option>
+                <option value="secondary" selected>辅助</option>
+              </select>
+            </label>
+            <label>
+              <span>尺寸预设</span>
+              <select name="sizePreset">
+                <option value="">无</option>
+                <option value="badge-44">吧唧 44mm</option>
+                <option value="badge-58" selected>吧唧 58mm</option>
+                <option value="badge-75">吧唧 75mm</option>
+                <option value="postcard">明信片</option>
+                <option value="pass">通行证</option>
+                <option value="standee">立牌</option>
+              </select>
+            </label>
+            <label>
+              <span>裁剪形状</span>
+              <select name="cropShape">
+                <option value="custom" selected>智能抠图</option>
+                <option value="circle">圆形</option>
+                <option value="rect">矩形</option>
+                <option value="roundedRect">圆角矩形</option>
+              </select>
+            </label>
+            <label>
+              <span>宽度 mm</span>
+              <input name="widthMm" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>高度 mm</span>
+              <input name="heightMm" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>直径 mm</span>
+              <input name="diameterMm" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>长度 mm</span>
+              <input name="lengthMm" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>抠图阈值</span>
+              <input name="threshold" type="range" min="15" max="110" value="48" />
+            </label>
+            <label>
+              <span>内缩裁剪 %</span>
+              <input name="insetPercent" type="range" min="0" max="18" value="0" />
+            </label>
+            <label class="full-span">
+              <span>描述</span>
+              <textarea name="description" rows="2" placeholder="例如：角色主视觉、用户已有、希望尽量保留文字边框"></textarea>
+            </label>
+            <label class="full-span file-field">
+              <span>上传图片</span>
+              <input name="assetFile" type="file" accept="image/*" />
+            </label>
+            <div class="full-span button-row">
+              <button type="submit" class="primary">加入素材库</button>
+            </div>
+          </form>
+
+          <div id="asset-list" class="asset-list empty-state">
+            还没有素材。至少添加一件主体素材后再生成。
+          </div>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="panel-heading">
+            <h2>3. 方案预览与编辑</h2>
+            <p>先同步项目并生成，再通过拖拽、图层属性或自然语言修改。</p>
+          </div>
+          <div class="action-strip">
+            <button id="generate-button" class="primary">同步并生成方案</button>
+            <button id="save-layers-button">保存当前图层</button>
+            <button id="export-button">导出 PNG / PDF</button>
+          </div>
+          <div class="action-strip compact">
+            <input
+              id="revision-input"
+              type="text"
+              placeholder="例如：让主吧唧居中，整体更偏蓝白，减少装饰复杂度并降低预算"
+            />
+            <button id="revision-button">应用文本修改</button>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="preview-canvas" width="1100" height="760"></canvas>
+          </div>
+          <div class="editor-tools">
+            <div class="chip-row">
+              <button data-add-layer="ribbon">添加丝带</button>
+              <button data-add-layer="flower">添加花朵</button>
+              <button data-add-layer="note">添加文字备注</button>
+            </div>
+            <div id="design-summary" class="summary-grid"></div>
+            <div class="layer-layout">
+              <div>
+                <h3>图层列表</h3>
+                <div id="layer-list" class="layer-list empty-state">尚未生成图层。</div>
+              </div>
+              <div>
+                <h3>当前图层属性</h3>
+                <div id="layer-editor" class="layer-editor empty-state">选择图层后可修改位置、尺寸、旋转与显隐。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel stack">
+          <div class="panel-heading">
+            <h2>4. 清单与导出</h2>
+            <p>导出后会返回高清 PNG、分层图、PDF 和清单文件链接。</p>
+          </div>
+          <div id="inventory-panel" class="inventory-panel empty-state">生成后会显示材料、工具、物品与估算信息。</div>
+          <div id="export-panel" class="export-panel empty-state">导出结果会显示在这里。</div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
