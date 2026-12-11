@@ -935,75 +935,109 @@ function makeDemoBadgeSvg(title, c1, c2, emoji) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-async function loadOceanDemo() {
+const DEMO_THEMES = {
+  ocean: {
+    presetId: 'a5-ribbon',
+    stylePreset: 'ocean',
+    projectName: '海蓝珍珠 A5 丝带痛板示例',
+    boardName: 'A5 丝带痛内板',
+    boardDesc: '海蓝珍珠丝绒底板',
+    widthMm: 210,
+    heightMm: 148,
+    subjects: [
+      { name: '主视觉 75mm 烫金吧唧', desc: '中心主推谷子', priority: 'primary', sizePreset: 'badge-75', d: 75, badge: ['主推 75mm', '#7dd3fc', '#1d4ed8', '🌊'] },
+      { name: '左副谷 58mm 吧唧', desc: '浅蓝星海双闪', priority: 'secondary', sizePreset: 'badge-58', d: 58, badge: ['星海 58mm', '#bae6fd', '#0284c7', '🐚'] },
+      { name: '右副谷 58mm 吧唧', desc: '珍珠贝壳双闪', priority: 'secondary', sizePreset: 'badge-58', d: 58, badge: ['珍珠 58mm', '#e0f2fe', '#0369a1', '🫧'] }
+    ]
+  },
+  sweet: {
+    presetId: 'a5-ribbon',
+    stylePreset: 'sweet',
+    projectName: '草莓奶油 A5 甜系痛板示例',
+    boardName: 'A5 丝带痛内板',
+    boardDesc: '奶油粉蕾丝底板',
+    widthMm: 210,
+    heightMm: 148,
+    subjects: [
+      { name: '主推 75mm 草莓立绘吧唧', desc: '粉金烫边主视觉', priority: 'primary', sizePreset: 'badge-75', d: 75, badge: ['主推 75mm', '#fbcfe8', '#db2777', '🍓'] },
+      { name: '左副谷 58mm 缎带吧唧', desc: '樱花粉细闪', priority: 'secondary', sizePreset: 'badge-58', d: 58, badge: ['樱花 58mm', '#fce7f3', '#ec4899', '🎀'] },
+      { name: '右副谷 58mm 蝴蝶结吧唧', desc: '奶油白双闪', priority: 'secondary', sizePreset: 'badge-58', d: 58, badge: ['奶油 58mm', '#ffe4e6', '#e11d48', '🍰'] }
+    ]
+  },
+  gothic: {
+    presetId: 'shiliang',
+    stylePreset: 'gothic',
+    projectName: '暗夜蔷薇 食量痛板示例',
+    boardName: '食量痛内板 (160×120mm)',
+    boardDesc: '黑丝绒暗纹底板',
+    widthMm: 160,
+    heightMm: 120,
+    subjects: [
+      { name: '主推 58mm 暗夜黑金吧唧', desc: '十字蔷薇烫银', priority: 'primary', sizePreset: 'badge-58', d: 58, badge: ['主推 58mm', '#7f1d1d', '#111827', '🥀'] },
+      { name: '左副谷 44mm 蝙蝠徽章', desc: '酒红反光吧唧', priority: 'secondary', sizePreset: 'badge-44', d: 44, badge: ['暗夜 44mm', '#991b1b', '#1f2937', '🦇'] },
+      { name: '右副谷 44mm 银月徽章', desc: '暗银闪底吧唧', priority: 'secondary', sizePreset: 'badge-44', d: 44, badge: ['银月 44mm', '#4c1d95', '#0f172a', '🌙'] }
+    ]
+  }
+};
+
+let activeBoardPresetId = 'a5-ribbon';
+
+async function loadThemeDemo(themeKey = 'ocean') {
+  const theme = DEMO_THEMES[themeKey] || DEMO_THEMES.ocean;
+  activeBoardPresetId = theme.presetId;
+  renderBoardPresets();
+  syncCustomBoardInputs(theme.widthMm, theme.heightMm);
+
   state.assets = [
     {
       id: uid('asset'),
       category: 'baseboard',
       itemType: 'ita-bag-board',
-      name: 'A5 丝带痛内板',
-      description: '海蓝珍珠丝绒底板',
+      name: theme.boardName,
+      description: theme.boardDesc,
       priority: 'secondary',
       sizePreset: '',
       cropShape: 'rect',
-      size: { widthMm: 210, heightMm: 148, thicknessMm: 3 },
+      size: { widthMm: theme.widthMm, heightMm: theme.heightMm, thicknessMm: 3 },
       imageDataUrl: null,
       processedImageDataUrl: null,
       cutout: null
     },
-    {
-      id: uid('asset'),
-      category: 'subject',
-      itemType: 'badge',
-      name: '主视觉 75mm 烫金吧唧',
-      description: '中心主推谷子',
-      priority: 'primary',
-      sizePreset: 'badge-75',
-      cropShape: 'circle',
-      size: { diameterMm: 75, widthMm: 75, heightMm: 75 },
-      imageDataUrl: makeDemoBadgeSvg('主推 75mm', '#7dd3fc', '#1d4ed8', '🌊'),
-      processedImageDataUrl: makeDemoBadgeSvg('主推 75mm', '#7dd3fc', '#1d4ed8', '🌊'),
-      cutout: { cropShape: 'circle' }
-    },
-    {
-      id: uid('asset'),
-      category: 'subject',
-      itemType: 'badge',
-      name: '左副谷 58mm 吧唧',
-      description: '浅蓝星海双闪',
-      priority: 'secondary',
-      sizePreset: 'badge-58',
-      cropShape: 'circle',
-      size: { diameterMm: 58, widthMm: 58, heightMm: 58 },
-      imageDataUrl: makeDemoBadgeSvg('星海 58mm', '#bae6fd', '#0284c7', '🐚'),
-      processedImageDataUrl: makeDemoBadgeSvg('星海 58mm', '#bae6fd', '#0284c7', '🐚'),
-      cutout: { cropShape: 'circle' }
-    },
-    {
-      id: uid('asset'),
-      category: 'subject',
-      itemType: 'badge',
-      name: '右副谷 58mm 吧唧',
-      description: '珍珠贝壳双闪',
-      priority: 'secondary',
-      sizePreset: 'badge-58',
-      cropShape: 'circle',
-      size: { diameterMm: 58, widthMm: 58, heightMm: 58 },
-      imageDataUrl: makeDemoBadgeSvg('珍珠 58mm', '#e0f2fe', '#0369a1', '🫧'),
-      processedImageDataUrl: makeDemoBadgeSvg('珍珠 58mm', '#e0f2fe', '#0369a1', '🫧'),
-      cutout: { cropShape: 'circle' }
-    }
+    ...theme.subjects.map((sub) => {
+      const svgUrl = makeDemoBadgeSvg(...sub.badge);
+      return {
+        id: uid('asset'),
+        category: 'subject',
+        itemType: 'badge',
+        name: sub.name,
+        description: sub.desc,
+        priority: sub.priority,
+        sizePreset: sub.sizePreset,
+        cropShape: 'circle',
+        size: { diameterMm: sub.d, widthMm: sub.d, heightMm: sub.d },
+        imageDataUrl: svgUrl,
+        processedImageDataUrl: svgUrl,
+        cutout: { cropShape: 'circle' }
+      };
+    })
   ];
-  projectForm.querySelector('[name="name"]').value = '海蓝珍珠 A5 丝带痛板示例';
+  projectForm.querySelector('[name="name"]').value = theme.projectName;
+  projectForm.querySelector('[name="stylePreset"]').value = theme.stylePreset;
   renderAssetList();
   await syncAndGenerate();
 }
 
-let activeBoardPresetId = 'a5-ribbon';
+function syncCustomBoardInputs(w, h) {
+  const wInput = document.querySelector('#custom-board-w');
+  const hInput = document.querySelector('#custom-board-h');
+  if (wInput) wInput.value = String(Math.round(w));
+  if (hInput) hInput.value = String(Math.round(h));
+}
 
 function applyBoardPreset(preset) {
   activeBoardPresetId = preset.id;
   renderBoardPresets();
+  syncCustomBoardInputs(preset.widthMm, preset.heightMm);
   const existing = state.assets.find((a) => a.category === 'baseboard');
   if (existing) {
     existing.name = preset.label;
@@ -1062,8 +1096,23 @@ function updateProUi() {
   renderExport();
 }
 
-document.querySelector('#load-demo-button')?.addEventListener('click', () => {
-  loadOceanDemo().catch((error) => alert(error.message));
+document.querySelectorAll('[data-demo]').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-demo]').forEach((b) => b.classList.remove('primary'));
+    button.classList.add('primary');
+    loadThemeDemo(button.dataset.demo).catch((error) => alert(error.message));
+  });
+});
+
+document.querySelector('#apply-custom-board')?.addEventListener('click', () => {
+  const w = clamp(Number(document.querySelector('#custom-board-w')?.value) || 210, 80, 500);
+  const h = clamp(Number(document.querySelector('#custom-board-h')?.value) || 148, 80, 500);
+  applyBoardPreset({
+    id: 'custom',
+    label: `自定义痛板 (${w}×${h}mm)`,
+    widthMm: w,
+    heightMm: h
+  });
 });
 document.querySelector('#clear-assets-button')?.addEventListener('click', () => {
   state.assets = [];
@@ -1101,7 +1150,7 @@ loadProState().then((res) => {
   updateProUi();
 });
 // Auto-load a rich interactive demo on first visit so visitors get an instant 0.5s Aha moment
-loadOceanDemo().catch(() => {
+loadThemeDemo('ocean').catch(() => {
   renderAssetList();
   renderDesign();
 });

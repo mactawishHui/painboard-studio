@@ -16,8 +16,10 @@
             专为谷圈/痛包玩家打造：按真实毫米尺寸自动排版、一键去底抠图、在线拖拽调图层，直接导出 300DPI 印刷级高清图、1:1 裁切定位线与辅料采购清单。
           </p>
           <div class="hero-actions">
-            <button id="load-demo-button" class="primary" type="button">✨ 加载海洋系示例痛板</button>
-            <button id="clear-assets-button" type="button">🧹 清空画布重新排</button>
+            <button id="load-demo-button" class="primary" type="button" data-demo="ocean">🌊 海洋珍珠 A5</button>
+            <button type="button" data-demo="sweet">🍓 草莓甜系 A5</button>
+            <button type="button" data-demo="gothic">🦇 暗夜哥特 食量痛</button>
+            <button id="clear-assets-button" type="button">🧹 清空画布</button>
             <button id="open-pro-button" type="button">🔓 激活 Pro 无水印印刷版（早鸟 ¥19.9）</button>
           </div>
         </div>
@@ -52,6 +54,12 @@
             <p>点一下你的痛包规格，自动锁定底板真实毫米尺寸。</p>
           </div>
           <div id="board-preset-row" class="chip-row"></div>
+          <div class="custom-board-row">
+            <input id="custom-board-w" type="number" min="80" max="500" step="1" placeholder="自定义宽 mm (如 185)" value="210" />
+            <span>×</span>
+            <input id="custom-board-h" type="number" min="80" max="500" step="1" placeholder="自定义高 mm (如 135)" value="148" />
+            <button id="apply-custom-board" type="button">锁定自定义 mm</button>
+          </div>
           <form id="project-form" class="form-grid">
             <label>
               <span>项目名称</span>
